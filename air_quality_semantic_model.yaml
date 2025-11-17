@@ -1,0 +1,387 @@
+---
+name: air_quality_analytics
+description: Semantic model for analyzing air quality metrics including PM10, PM2.5, and Ozone (O3) levels across multiple states. This model enables users to query historical observations and forecasts of air quality data.
+
+tables:
+  - name: air_quality_observations
+    description: Historical air quality measurements including PM10, PM2.5, and Ozone levels across various reporting areas and states. Each record represents an hourly observation with Air Quality Index (AQI) and category classification.
+    base_table:
+      database: DEMO
+      schema: DEMO
+      table: AIRQUALITY2
+    primary_key:
+      columns:
+        - UUID
+    dimensions:
+      - name: dateobserved
+        synonyms:
+          - observation date
+          - date observed
+          - measurement date
+          - date
+          - when
+        description: The date when the air quality was observed
+        expr: DATEOBSERVED
+        data_type: VARCHAR
+        unique: false
+      - name: hourobserved
+        synonyms:
+          - hour observed
+          - observation hour
+          - hour
+          - time
+        description: The hour when the air quality was observed
+        expr: HOUROBSERVED
+        data_type: VARCHAR
+        unique: false
+      - name: statecode
+        synonyms:
+          - state
+          - state code
+          - location
+          - where
+          - region
+        description: Two-letter state code (e.g., NJ, CA, TX, NY, MA, CT, IL)
+        expr: STATECODE
+        data_type: VARCHAR
+        unique: false
+      - name: reportingarea
+        synonyms:
+          - reporting area
+          - area
+          - region
+          - locality
+          - location name
+        description: The specific reporting area or locality within the state
+        expr: REPORTINGAREA
+        data_type: VARCHAR
+        unique: false
+      - name: parametername
+        synonyms:
+          - parameter
+          - pollutant
+          - air quality parameter
+          - measurement type
+          - parameter name
+          - pollutant type
+        description: Type of air quality parameter measured (O3 for Ozone, PM2.5, PM10)
+        expr: PARAMETERNAME
+        data_type: VARCHAR
+        unique: false
+      - name: categoryname
+        synonyms:
+          - category
+          - air quality category
+          - quality level
+          - health category
+        description: Air quality category (e.g., Good, Moderate, Unhealthy)
+        expr: CATEGORYNAME
+        data_type: VARCHAR
+        unique: false
+      - name: localtimezone
+        synonyms:
+          - timezone
+          - time zone
+        description: Local timezone for the observation
+        expr: LOCALTIMEZONE
+        data_type: VARCHAR
+        unique: false
+      - name: latitude
+        synonyms:
+          - lat
+        description: Latitude coordinate of the measurement location
+        expr: LATITUDE
+        data_type: NUMBER
+        unique: false
+      - name: longitude
+        synonyms:
+          - lon
+          - long
+        description: Longitude coordinate of the measurement location
+        expr: LONGITUDE
+        data_type: NUMBER
+        unique: false
+      - name: uuid
+        synonyms:
+          - identifier
+          - id
+          - unique id
+        description: Unique identifier for each observation record
+        expr: UUID
+        data_type: VARCHAR
+        unique: true
+    measures:
+      - name: aqi
+        synonyms:
+          - air quality index
+          - aqi value
+          - air quality
+          - quality index
+          - index
+        description: Air Quality Index (AQI) value. Lower values indicate better air quality. Range 0-500.
+        expr: AQI
+        data_type: NUMBER
+        default_aggregation: average
+      - name: observation_count
+        synonyms:
+          - count
+          - number of observations
+          - measurement count
+          - total observations
+        description: Count of air quality observations
+        expr: COUNT(*)
+        data_type: NUMBER
+        default_aggregation: sum
+
+  - name: air_quality_forecasts
+    description: Air quality forecast data including predicted PM10, PM2.5, and Ozone levels. Each record contains forecast information with expected AQI values and air quality categories for future dates.
+    base_table:
+      database: DEMO
+      schema: DEMO
+      table: AIRQUALITYFORECAST2
+    primary_key:
+      columns:
+        - UUID
+    dimensions:
+      - name: dateissue
+        synonyms:
+          - issue date
+          - forecast issue date
+          - when issued
+        description: The date when the forecast was issued
+        expr: DATEISSUE
+        data_type: VARCHAR
+        unique: false
+      - name: dateforecast
+        synonyms:
+          - forecast date
+          - predicted date
+          - forecast for date
+          - date
+          - when
+        description: The date for which the air quality is forecasted
+        expr: DATEFORECAST
+        data_type: VARCHAR
+        unique: false
+      - name: statecode
+        synonyms:
+          - state
+          - state code
+          - location
+          - where
+          - region
+        description: Two-letter state code (e.g., NJ, CA, TX, NY, MA, CT, IL)
+        expr: STATECODE
+        data_type: VARCHAR
+        unique: false
+      - name: reportingarea
+        synonyms:
+          - reporting area
+          - area
+          - region
+          - locality
+          - location name
+        description: The specific reporting area or locality within the state
+        expr: REPORTINGAREA
+        data_type: VARCHAR
+        unique: false
+      - name: parametername
+        synonyms:
+          - parameter
+          - pollutant
+          - air quality parameter
+          - measurement type
+          - parameter name
+          - pollutant type
+        description: Type of air quality parameter forecasted (O3 for Ozone, PM2.5, PM10)
+        expr: PARAMETERNAME
+        data_type: VARCHAR
+        unique: false
+      - name: categoryname
+        synonyms:
+          - category
+          - air quality category
+          - quality level
+          - health category
+          - forecast category
+        description: Forecasted air quality category (e.g., Good, Moderate, Unhealthy)
+        expr: CATEGORYNAME
+        data_type: VARCHAR
+        unique: false
+      - name: actionday
+        synonyms:
+          - action day
+          - alert day
+        description: Indicates if an action day alert was issued
+        expr: ACTIONDAY
+        data_type: VARCHAR
+        unique: false
+      - name: discussion
+        synonyms:
+          - forecast discussion
+          - forecast notes
+          - comments
+        description: Detailed discussion and notes about the forecast
+        expr: DISCUSSION
+        data_type: VARCHAR
+        unique: false
+      - name: latitude
+        synonyms:
+          - lat
+        description: Latitude coordinate of the forecast location
+        expr: LATITUDE
+        data_type: NUMBER
+        unique: false
+      - name: longitude
+        synonyms:
+          - lon
+          - long
+        description: Longitude coordinate of the forecast location
+        expr: LONGITUDE
+        data_type: NUMBER
+        unique: false
+      - name: uuid
+        synonyms:
+          - identifier
+          - id
+          - unique id
+        description: Unique identifier for each forecast record
+        expr: UUID
+        data_type: VARCHAR
+        unique: true
+    measures:
+      - name: aqi
+        synonyms:
+          - air quality index
+          - aqi value
+          - forecasted aqi
+          - predicted aqi
+          - forecast
+        description: Forecasted Air Quality Index (AQI) value. Lower values indicate better predicted air quality.
+        expr: AQI
+        data_type: NUMBER
+        default_aggregation: average
+      - name: forecast_count
+        synonyms:
+          - count
+          - number of forecasts
+          - forecast count
+        description: Count of air quality forecasts
+        expr: COUNT(*)
+        data_type: NUMBER
+        default_aggregation: sum
+
+relationships: []
+
+verified_queries:
+  - name: average_pm10_values
+    question: What are PM10 values on average?
+    sql: |
+      SELECT 
+        AVG(AQI) as average_pm10_aqi,
+        COUNT(*) as measurement_count
+      FROM DEMO.DEMO.AIRQUALITY2
+      WHERE PARAMETERNAME = 'PM10';
+    verified: true
+    
+  - name: ozone_levels_in_nj
+    question: What are ozone levels in NJ?
+    sql: |
+      SELECT 
+        DATEOBSERVED,
+        REPORTINGAREA,
+        AQI,
+        CATEGORYNAME
+      FROM DEMO.DEMO.AIRQUALITY2
+      WHERE STATECODE = 'NJ' 
+        AND PARAMETERNAME = 'O3'
+      ORDER BY DATEOBSERVED DESC
+      LIMIT 20;
+    verified: true
+    
+  - name: air_quality_by_state_and_parameter
+    question: What is the average, minimum, and maximum air quality index for each state and parameter?
+    sql: |
+      SELECT 
+        STATECODE,
+        PARAMETERNAME,
+        AVG(AQI) as avg_aqi,
+        MIN(AQI) as min_aqi,
+        MAX(AQI) as max_aqi,
+        COUNT(*) as measurement_count
+      FROM DEMO.DEMO.AIRQUALITY2
+      GROUP BY STATECODE, PARAMETERNAME
+      ORDER BY STATECODE, PARAMETERNAME;
+    verified: true
+    
+  - name: high_aqi_readings
+    question: What are the locations with the highest air quality index readings?
+    sql: |
+      SELECT 
+        STATECODE,
+        REPORTINGAREA,
+        PARAMETERNAME,
+        AQI,
+        CATEGORYNAME,
+        DATEOBSERVED
+      FROM DEMO.DEMO.AIRQUALITY2
+      WHERE AQI > 50
+      ORDER BY AQI DESC
+      LIMIT 20;
+    verified: true
+    
+  - name: ozone_forecast_nj
+    question: What is the forecasted ozone level in New Jersey?
+    sql: |
+      SELECT 
+        DATEFORECAST,
+        REPORTINGAREA,
+        AQI,
+        CATEGORYNAME,
+        DISCUSSION
+      FROM DEMO.DEMO.AIRQUALITYFORECAST2
+      WHERE STATECODE = 'NJ' 
+        AND PARAMETERNAME = 'O3'
+      ORDER BY DATEFORECAST DESC
+      LIMIT 10;
+    verified: true
+
+  - name: air_quality_category_distribution_nj
+    question: How many air quality readings in NJ fall into each category?
+    sql: |
+      SELECT 
+        CATEGORYNAME,
+        COUNT(*) as count,
+        ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) as percentage
+      FROM DEMO.DEMO.AIRQUALITY2
+      WHERE STATECODE = 'NJ'
+      GROUP BY CATEGORYNAME
+      ORDER BY count DESC;
+    verified: true
+
+custom_instructions:
+  text_to_sql:
+    - When users ask about "ozone", interpret this as PARAMETERNAME = 'O3'
+    - When users ask about "PM10" or "pm10", interpret this as PARAMETERNAME = 'PM10'
+    - When users ask about "PM2.5" or "pm2.5" or "fine particulate matter", interpret this as PARAMETERNAME = 'PM2.5'
+    - When users mention state names, convert them to two-letter state codes (e.g., "New Jersey" or "NJ" -> STATECODE = 'NJ')
+    - Available states are: NJ (New Jersey), CA (California), TX (Texas), NY (New York), MA (Massachusetts), CT (Connecticut), IL (Illinois)
+    - AQI values range from 0-500 where lower is better. Categories: Good (0-50), Moderate (51-100), Unhealthy for Sensitive Groups (101-150), Unhealthy (151-200), Very Unhealthy (201-300), Hazardous (301-500)
+    - For historical data, use the air_quality_observations table (AIRQUALITY2)
+    - For forecasts or predictions, use the air_quality_forecasts table (AIRQUALITYFORECAST2)
+    - When users ask for "average" or "mean" values, use AVG() aggregation on the AQI column
+    - When users ask about "levels", they typically mean the AQI value for that parameter
+    - Always include STATECODE filter when users mention specific states or locations
+    - Always include PARAMETERNAME filter when users mention specific pollutants (ozone, PM10, PM2.5)
+    - Use ORDER BY DATEOBSERVED DESC or DATEFORECAST DESC to show most recent data first
+    - When comparing air quality across locations, include REPORTINGAREA in the SELECT clause for granular analysis
+    - The CATEGORYNAME provides human-readable air quality levels (Good, Moderate, etc.)
+    - Use fully qualified table names (DEMO.DEMO.AIRQUALITY2 and DEMO.DEMO.AIRQUALITYFORECAST2) in all queries
+
+context:
+  - Air Quality Index (AQI) is the primary metric for air quality, with lower values indicating cleaner air
+  - O3 represents ozone levels, PM10 represents particulate matter 10 micrometers or less, PM2.5 represents fine particulate matter 2.5 micrometers or less
+  - Data covers multiple states with observations and forecasts from various reporting areas
+  - Each observation includes timestamp, location, parameter type, AQI value, and quality category
+  - Forecast data includes issue date, forecast date, and detailed discussion notes
+
